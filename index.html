@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricol — Hard to Replace?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#04080f;--panel:#0a1220;--bd:#17233b;--accent:#f0a500;--tx:#e8edf6;--mut:#8a94a6;--faint:#5a6577;--red:#ff5964;--green:#37d39b;--blue:#5aa9ff;--purple:#b48cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Syne',sans-serif;margin:0}
+.mono{font-family:'JetBrains Mono',monospace}
+header{padding:22px 16px 14px;border-bottom:1px solid var(--bd);background:linear-gradient(180deg,#07101d,#04080f)}
+header .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+header h1{font-size:24px;font-weight:800;margin-top:6px;line-height:1.15}
+header p{color:var(--mut);font-size:13.5px;margin:8px 0 0;max-width:760px;line-height:1.55}
+.badge{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:rgba(240,165,0,.12);border:1px solid rgba(240,165,0,.45);color:var(--accent)}
+nav{position:sticky;top:0;z-index:20;background:rgba(4,8,15,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tabs{display:flex;gap:2px;padding:0 10px;min-width:max-content}
+.tab{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:none;border:0;border-bottom:2px solid transparent;padding:14px 12px;cursor:pointer;white-space:nowrap}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:14px 16px 4px}
+.kpi{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kpi .l{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.kpi .v{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;margin-top:5px}
+.kpi .s{font-size:11px;color:var(--mut);margin-top:3px}
+main{padding:10px 16px 60px;max-width:1000px;margin:0 auto}
+.panel{display:none}.panel.active{display:block}
+.sect-title{font-size:19px;font-weight:700;margin-top:14px}
+.sect-desc{color:var(--mut);font-size:13px;margin:6px 0 14px;line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:15px;margin-bottom:12px}
+.card h3{font-size:14.5px;font-weight:700;margin-bottom:8px}
+.card p{font-size:13.5px;line-height:1.65;color:#cfd7e4;margin:0 0 8px}
+.card p:last-child{margin-bottom:0}
+ul{margin:0;padding-left:18px}
+li{font-size:13.5px;line-height:1.7;color:#cfd7e4;margin-bottom:7px}
+li b{color:var(--tx)}
+.callout{border-left:3px solid var(--accent);background:rgba(240,165,0,.07);border-radius:0 10px 10px 0;padding:12px 14px;margin:12px 0;font-size:13.5px;line-height:1.6}
+.callout.red{border-left-color:var(--red);background:rgba(255,89,100,.07)}
+.callout.green{border-left-color:var(--green);background:rgba(55,211,155,.07)}
+.callout.blue{border-left-color:var(--blue);background:rgba(90,169,255,.07)}
+.callout b{color:var(--tx)}
+blockquote{margin:10px 0;padding:12px 14px;border-left:3px solid var(--purple);background:rgba(180,140,255,.06);border-radius:0 10px 10px 0;font-size:13px;line-height:1.65;color:#cfd7e4;font-style:italic}
+.tw{overflow-x:auto;margin:10px 0;border:1px solid var(--bd);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:10px 12px;background:#08101c;border-bottom:1px solid var(--bd)}
+td{padding:10px 12px;font-size:12.8px;border-bottom:1px solid rgba(23,35,59,.7);color:#cfd7e4;vertical-align:top}
+td.n{font-family:'JetBrains Mono',monospace}
+tr:last-child td{border-bottom:0}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.chartbox{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.chartbox h3{font-size:13.5px;margin-bottom:4px}
+.chartbox .cap{font-size:11.5px;color:var(--faint);margin-bottom:10px}
+.wrap{position:relative;height:260px}
+.src{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--faint);margin-top:8px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.flow span{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:#08101c}
+.flow i{color:var(--accent);font-style:normal}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,1fr)}.tabs{justify-content:center}header h1{font-size:30px}main{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Report → Dashboard · NSE/BSE</div>
+  <h1>Pricol</h1>
+  <p>Getting harder to replace, one electronics layer at a time. A mechanical component maker converting itself into a software-first automotive technology house — and it has just split the electronics brain from the manufacturing body to fund the climb.</p>
+  <div class="badge">Verdict · Transformation real, largely in the price</div>
+</header>
+
+<nav><div class="tabs" id="tabs"></div></nav>
+
+<div class="kpis">
+  <div class="kpi"><div class="l">2W cluster share</div><div class="v" style="color:var(--green)">~50%</div><div class="s">~70% of CV driver information</div></div>
+  <div class="kpi"><div class="l">FY26 Revenue</div><div class="v">₹4,041 cr</div><div class="s">+50.1% year on year</div></div>
+  <div class="kpi"><div class="l">FY26 Return on capital</div><div class="v" style="color:var(--green)">22.1%</div><div class="s">debt-to-equity of just 0.30</div></div>
+  <div class="kpi"><div class="l">Price to earnings</div><div class="v">36.0x</div><div class="s">vs 32–34x own median</div></div>
+</div>
+
+<main>
+
+<!-- VERDICT -->
+<section class="panel active" id="p0">
+  <h2 class="sect-title">The one-line answer</h2>
+  <p class="sect-desc">Four things make replacement genuinely difficult — and one thing makes the stock risky.</p>
+
+  <div class="callout"><b>Verdict:</b> the evidence supports the "harder to replace" thesis. Pricol holds a dominant ~50% share of two-wheeler instrument clusters and ~70% of commercial vehicle driver information, and has separated its electronics business (DICVS) from manufacturing to fund the climb.</div>
+
+  <div class="card">
+    <h3>The four barriers</h3>
+    <ul>
+      <li><b>Design-in switching costs</b> — once a customer commits tooling, leaving is structural, not commercial.</li>
+      <li><b>An in-house software and over-the-air update platform.</b></li>
+      <li><b>Exclusive licensing</b> of global display and control technology.</li>
+      <li><b>A balance sheet</b> that sustains 20%+ return on capital while funding new verticals.</li>
+    </ul>
+  </div>
+
+  <div class="callout red"><b>The risk:</b> at 36x earnings and 20x EV/EBITDA, the market already prices in the demerger unlock. The transformation is real and structural, but the "harder to replace" story is largely in the price. The thesis now rests on execution — delivering the ₹700 crore capex across disc brakes and EV pumps while keeping return on capital above 20%, and proving Pricol Autotech earns a standalone premium.</div>
+</section>
+
+<!-- VALUE CHAIN -->
+<section class="panel" id="p1">
+  <h2 class="sect-title">Value chain: raw materials to e-cockpits</h2>
+  <p class="sect-desc">Two distinct chains, formally separated into "technology" and "manufacturing" platforms in the FY26 annual report.</p>
+
+  <div class="flow"><span>Semiconductors &amp; displays</span><i>→</i><span>Components</span><i>→</i><span>Automated build</span><i>→</i><span>Software layer</span><i>→</i><span>E-cockpit</span></div>
+
+  <div class="card">
+    <p>The technology platform (DICVS) sources from display, chip design, semiconductor and software/embedded providers. The manufacturing platform buys from Tier-2/3 suppliers, manufacturing partners and industrial ecosystem participants.</p>
+  </div>
+
+  <div class="tw"><table>
+    <tr><th>Stage</th><th>What Pricol does</th></tr>
+    <tr><td class="n">Raw materials</td><td>Semiconductors, displays, polymers. A net importer of technology — FY26 foreign-exchange spend of ₹1,139.52 cr against FX earnings of ₹154.81 cr</td></tr>
+    <tr><td class="n">Components</td><td>P3L subsidiary makes body panels, front fenders, fuel tanks, dashboard assemblies, battery cell holders</td></tr>
+    <tr><td class="n">Machinery</td><td>In-house touch-screen robot-based inspection for TFT clusters; National Low-Cost Automation Gold Award 2023</td></tr>
+    <tr><td class="n">Manufacturing</td><td>Scale-led platform focused on manufacturing excellence, operational efficiency and competitive pricing</td></tr>
+    <tr><td class="n">Systems &amp; software</td><td>DICVS: software, hardware and electronics engineering expertise, IP and product innovation; the smart P CORE platform</td></tr>
+    <tr><td class="n">End products</td><td>E-cockpit, TFT/LCD clusters, head-up displays, telematics, battery management, disc brakes, oil/coolant/fuel pumps</td></tr>
+  </table></div>
+
+  <div class="card">
+    <h3>Build better — automation and validated quality</h3>
+    <ul>
+      <li>TFT clusters are tested by in-house robots, making testing fast, efficient, reliable and accurate.</li>
+      <li>External proof: Gold awards from Tata Motors, and recognition from Daimler Truck (Technology and Innovation), JCB (Best Quality Performance) and Honda (Best Delivery Management).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Build faster — license global tech, localise in India</h3>
+    <p>The speed engine is exclusive licensing, not build-from-scratch research. Pricol localises partner technology in India and ASEAN: BOE Varitronix (TFT displays), Domino S.r.l. (handlebar controls), BMS PowerSafe (battery management), TYW (e-cockpit and head-up display) and Sibros (over-the-air software).</p>
+    <ul>
+      <li><b>Display:</b> an exclusive technical licence with BOE to develop and manufacture display solutions for two-wheeler, three-wheeler, commercial and off-road segments.</li>
+      <li><b>Handle controls:</b> the exclusive Domino agreement makes Pricol an aggregate player of handle components alongside its driver information system.</li>
+      <li><b>Faster cycles:</b> engineering reuses reusable functional models, cutting time-to-market.</li>
+    </ul>
+  </div>
+
+  <div class="callout red"><b>The global-scale caveat.</b> Pricol exhibited at CES Las Vegas with Sibros and won a Daimler Truck innovation award — but FY26 foreign-exchange earnings of ₹154.81 cr are dwarfed by ₹1,139.52 cr of FX spend. Technology currently flows inward (licensing) faster than products flow outward.</div>
+</section>
+
+<!-- MOAT -->
+<section class="panel" id="p2">
+  <h2 class="sect-title">The moat: why replacement is hard</h2>
+  <p class="sect-desc">Co-development, not arm's-length supply.</p>
+
+  <div class="card">
+    <h3>Design-in switching costs are the bedrock</h3>
+    <p>One documented cycle: a carmaker had a pain point in fuel supply, Pricol proposed a brushless DC pump, completed vehicle-level testing with a prototype, and the customer then gave the go-ahead for mass production tooling. <b>Once tooling is committed, switching costs are structural.</b> The co-design language recurs throughout — design finalisation alongside the customer, including with two export customers.</p>
+  </div>
+
+  <div class="card">
+    <h3>A software layer that compounds the lock-in</h3>
+    <ul>
+      <li><b>PCORE platform:</b> the smart Pricol Smart Core Journey platform underpins human-machine-interface software development with a single tool.</li>
+      <li><b>Sibros partnership:</b> delivers over-the-air software and firmware updates, vehicle data insights for analytics and diagnostics — deepening Pricol's role as a solutions provider rather than a part supplier.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>The technology barrier keeps rising</h3>
+    <ul>
+      <li><b>R&amp;D intensity:</b> roughly 4.5–5% of turnover, a recurring fixed cost that screens out small entrants.</li>
+      <li><b>Patent:</b> "Hall Effect Level Sensing Device with Single Magnet," effective 20 years from December 2015.</li>
+      <li><b>Scale:</b> 5,200+ product variants supplied across two- and three-wheeler, passenger, commercial and off-highway segments.</li>
+      <li><b>Investment barrier:</b> the shift from mechanical to electromechanical to electronics means the same machines cannot be used for the same product — any challenger must match a full new manufacturing ecosystem, not just a plant.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Customer dynamics — the lock-in in practice</h3>
+    <ul>
+      <li><b>Honda:</b> awarded Best Delivery Management at its Annual Supplier Conference.</li>
+      <li><b>TVS:</b> the only Indian supplier invited to the launch of the premium EV scooter X at Burj Khalifa, Dubai.</li>
+      <li><b>Daimler Truck &amp; JCB:</b> the global commercial and off-highway names anchoring the export story.</li>
+      <li><b>Hostile stake defence:</b> the prior Minda Corp stake build is itself evidence of strategic value — a rival saw Pricol's chemistry with carmakers as worth capturing, which reinforces the replacement difficulty rather than undermining it.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- FINANCIALS -->
+<section class="panel" id="p3">
+  <h2 class="sect-title">Financial battery</h2>
+  <p class="sect-desc">Margins held steady through a 50% revenue surge; return on capital stayed in a 20–22% band.</p>
+
+  <div class="chartbox">
+    <h3>Revenue and profit</h3>
+    <div class="cap">₹ crore</div>
+    <div class="wrap"><canvas id="cRev"></canvas></div>
+    <div class="src">Source: Reported financials</div>
+  </div>
+
+  <div class="chartbox">
+    <h3>Returns held through the surge</h3>
+    <div class="cap">Return on capital, return on equity and operating margin, in %</div>
+    <div class="wrap"><canvas id="cRet"></canvas></div>
+    <div class="src">Source: Reported financials</div>
+  </div>
+
+  <div class="tw"><table>
+    <tr><th>Period</th><th>Revenue (₹ cr)</th><th>Growth</th><th>Op. margin</th><th>PAT (₹ cr)</th><th>ROE</th><th>ROCE</th><th>D/E</th></tr>
+    <tr><td class="n">FY23</td><td class="n">1,958.56</td><td class="n">26.8%</td><td class="n">11.67%</td><td class="n">124.69</td><td class="n">17.70</td><td class="n">20.24</td><td class="n">0.16</td></tr>
+    <tr><td class="n">FY24</td><td class="n">2,271.78</td><td class="n">16.0%</td><td class="n">12.02%</td><td class="n">140.61</td><td class="n">16.64</td><td class="n pos">22.53</td><td class="n">0.07</td></tr>
+    <tr><td class="n">FY25</td><td class="n">2,691.92</td><td class="n">18.5%</td><td class="n">11.62%</td><td class="n">167.03</td><td class="n">16.44</td><td class="n">20.84</td><td class="n">0.13</td></tr>
+    <tr><td class="n">FY26</td><td class="n">4,040.80</td><td class="n pos">50.1%</td><td class="n">11.62%</td><td class="n pos">250.80</td><td class="n pos">19.99</td><td class="n pos">22.09</td><td class="n">0.30</td></tr>
+    <tr><td class="n">Q1 FY27</td><td class="n">4,250.90</td><td class="n">5.2%</td><td class="n">11.64%</td><td class="n">267.93</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+  </table></div>
+  <div class="src">Source: Reported financials. ROE = return on equity; ROCE = return on capital employed; D/E = debt to equity.</div>
+
+  <div class="callout green"><b>The FY26 jump:</b> revenue grew 50.1% to ₹4,040.80 cr (largely the Sundaram acquisition), against the ₹3,600 cr target management had set just two years earlier. Margins held at ~11.6% even as revenue surged. FY26 return on capital of 22.09% on debt-to-equity of just 0.30 is the financial battery behind the capex and technology bets.</div>
+
+  <div class="card">
+    <h3>Capex: paying for the transition, not expansion</h3>
+    <p>Initial guidance was a ₹200 crore plan tied to a ₹3,600 crore revenue target, with capacity created for ₹4,000–4,200 crore of revenue. Management was explicit that the spend is a transition: capacity is being created for new products and premiumisation while capacity in mechanical and other exiting products is eliminated.</p>
+    <p>The broader multi-year programme has since scaled toward a <b>₹700 crore plan</b>, with polymer capacity roughly doubling.</p>
+  </div>
+</section>
+
+<!-- DEMERGER -->
+<section class="panel" id="p4">
+  <h2 class="sect-title">The demerger</h2>
+  <p class="sect-desc">Capital allocation as strategy — putting the electronics business on its own framework.</p>
+
+  <div class="card">
+    <p>The June 2026 scheme splits DICVS (FY26 turnover ₹2,424.63 cr, 61.17% of consolidated) into <b>Pricol Autotech Limited</b>, leaving Pricol Limited with the ACFMS and precision products businesses.</p>
+  </div>
+
+  <blockquote>The demerger of the DICVS Business is a strategic decision to create a simpler, sharper and more agile corporate entity... The Demerged Undertaking and the Remaining Business currently operate with differing customer needs, competitive dynamics, capital allocation and risk profiles.</blockquote>
+
+  <div class="tw"><table>
+    <tr><th>Dimension</th><th>Pricol Autotech (DICVS)</th><th>Pricol Ltd (ACFMS &amp; P3L)</th></tr>
+    <tr><td>Value model</td><td>Innovation-led; technology, premiumisation, more electronics per vehicle</td><td>Scale-led; manufacturing excellence, cost competitiveness</td></tr>
+    <tr><td>Capital priorities</td><td>Talent, software, global R&amp;D centres, overseas acquisitions</td><td>Manufacturing capacity, automation, domestic acquisitions</td></tr>
+    <tr><td>Risk profile</td><td>Technology disruption, product innovation cycles, semiconductor ecosystem</td><td>Auto cyclicality, commodity costs, operational execution</td></tr>
+  </table></div>
+  <div class="src">Source: Scheme documents / FY26 annual report</div>
+</section>
+
+<!-- GROWTH -->
+<section class="panel" id="p5">
+  <h2 class="sect-title">Growth runway</h2>
+  <p class="sect-desc">Two new verticals, one thesis.</p>
+
+  <div class="card">
+    <h3>Disc brakes — the mandatory ABS tailwind</h3>
+    <p>A genuinely new vertical requiring a completely new manufacturing ecosystem.</p>
+  </div>
+
+  <div class="card">
+    <h3>Electric pumps — the EV transition</h3>
+    <ul>
+      <li><b>Electric coolant pump</b> technology, from a 2017–18 partnership with Dongguan Shenpeng Electronics, has been offered to both domestic and international carmakers; customers have completed testing and released mass production schedules.</li>
+      <li><b>Electric oil pumps:</b> prototypes under testing at export customers, with design finalisation in progress with two of them.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Positioning</h3>
+    <ul>
+      <li><b>Propulsion-agnostic:</b> engaging with almost all EV players of reputable scale and size.</li>
+      <li><b>Battery management in-house:</b> licensed and manufactured completely in-house for the Indian market.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- VALUATION & RISKS -->
+<section class="panel" id="p6">
+  <h2 class="sect-title">Valuation &amp; risks</h2>
+  <p class="sect-desc">Priced for the climb — with little margin for execution slips.</p>
+
+  <div class="tw"><table>
+    <tr><th>Multiple</th><th>Current</th><th>3-Yr Median</th><th>5-Yr Median</th><th>Industry</th></tr>
+    <tr><td>Price to earnings</td><td class="n">36.0x</td><td class="n">34.0x</td><td class="n">32.0x</td><td class="n">38.1x</td></tr>
+    <tr><td>EV / EBITDA</td><td class="n">20.0x</td><td class="n">16.8x</td><td class="n">16.8x</td><td class="n">20.9x</td></tr>
+    <tr><td>Price to book</td><td class="n neg">7.7x</td><td class="n">6.0x</td><td class="n">6.0x</td><td class="n">5.6x</td></tr>
+  </table></div>
+  <div class="src">Source: Valuation metrics. PEG 0.92 · free cash flow yield -0.4%</div>
+
+  <div class="callout"><b>Read:</b> the stock trades at a premium to its own 3–5 year medians (36x vs 32–34x) but still below the industry's 38.1x. The PEG of 0.92 — the earnings multiple set against the growth rate — implies growth is expected to justify the multiple.</div>
+
+  <div class="card">
+    <h3>What could break the thesis</h3>
+    <ul>
+      <li><b>Semiconductor exposure:</b> technology disruption, product innovation cycles and semiconductor ecosystem risks are explicitly flagged for the DICVS platform.</li>
+      <li><b>Net technology importer:</b> FX spend of ₹1,139.52 cr against earnings of ₹154.81 cr means the licensing strategy is a cost line today. Profitability depends on volumes scaling to justify it.</li>
+      <li><b>Richer valuation:</b> at 36x earnings and 20x EV/EBITDA the demerger unlock is already priced; a PEG of 0.92 leaves little room for slips.</li>
+    </ul>
+  </div>
+
+  <div class="callout red"><b>Bottom line:</b> the transformation is real and structural, but the premium means the "harder to replace" story is largely in the price. Execution now carries the thesis.</div>
+</section>
+
+</main>
+
+<script>
+var TABS = ["Verdict","Value Chain","Moat","Financials","Demerger","Growth","Valuation"];
+var drawn = {};
+var navEl = document.getElementById('tabs');
+TABS.forEach(function(t,i){
+  var b = document.createElement('button');
+  b.className = 'tab' + (i===0?' active':'');
+  b.textContent = t;
+  b.onclick = function(){ go(i, b); };
+  navEl.appendChild(b);
+});
+function go(i, btn){
+  document.querySelectorAll('.tab').forEach(function(e){e.classList.remove('active')});
+  document.querySelectorAll('.panel').forEach(function(e){e.classList.remove('active')});
+  btn.classList.add('active');
+  document.getElementById('p'+i).classList.add('active');
+  btn.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'smooth'});
+  render(i);
+}
+var AX = { grid:{color:'rgba(23,35,59,.8)'}, ticks:{color:'#8a94a6', font:{family:'JetBrains Mono', size:10}} };
+function opts(){
+  return {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ labels:{ color:'#8a94a6', font:{family:'DM Sans', size:11}, boxWidth:12 } } },
+    scales:{ x:AX, y:AX }
+  };
+}
+function render(i){
+  if(drawn[i]) return;
+  drawn[i] = true;
+  if(i===3){
+    new Chart(document.getElementById('cRev'), {
+      type:'bar',
+      data:{
+        labels:['FY23','FY24','FY25','FY26'],
+        datasets:[
+          { type:'bar', label:'Revenue (₹ cr)', data:[1958.56,2271.78,2691.92,4040.80], backgroundColor:'rgba(240,165,0,.72)', borderRadius:5 },
+          { type:'line', label:'Profit (₹ cr)', data:[124.69,140.61,167.03,250.80], borderColor:'#37d39b', backgroundColor:'#37d39b', tension:.3, pointRadius:4 }
+        ]
+      },
+      options: opts()
+    });
+    new Chart(document.getElementById('cRet'), {
+      type:'line',
+      data:{
+        labels:['FY23','FY24','FY25','FY26'],
+        datasets:[
+          { label:'Return on capital', data:[20.24,22.53,20.84,22.09], borderColor:'#f0a500', tension:.3, pointRadius:4 },
+          { label:'Return on equity', data:[17.70,16.64,16.44,19.99], borderColor:'#5aa9ff', tension:.3, pointRadius:4 },
+          { label:'Operating margin', data:[11.67,12.02,11.62,11.62], borderColor:'#b48cff', tension:.3, pointRadius:4 }
+        ]
+      },
+      options: opts()
+    });
+  }
+}
+</script>
+</body>
+</html>
